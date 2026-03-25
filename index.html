@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gujju ફેમિલી બજેટ કેલ્ક્યુલેટર</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f0f4f8; padding: 15px; margin: 0; }
+        .container { background: white; padding: 25px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 550px; margin: 20px auto; }
+        h2 { text-align: center; color: #2c3e50; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: #7f8c8d; font-size: 14px; margin-bottom: 20px; }
+        
+        .income-section { background: #e3f2fd; padding: 15px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #bbdefb; }
+        .section-title { background: #3498db; color: white; padding: 10px 15px; border-radius: 8px; margin-top: 20px; font-weight: bold; font-size: 16px; }
+        
+        .input-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f1f1f1; }
+        label { flex: 1; color: #34495e; font-size: 15px; font-weight: 500; }
+        input { width: 110px; padding: 10px; border: 1px solid #cbd5e0; border-radius: 8px; text-align: right; font-size: 16px; outline: none; }
+        input:focus { border-color: #3498db; background-color: #fdfdfd; }
+
+        .btn-calc { width: 100%; padding: 15px; background: #2c3e50; color: white; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 25px; transition: 0.3s; }
+        .btn-calc:hover { background: #1a252f; }
+
+        .results { margin-top: 25px; display: none; border-top: 2px solid #eee; padding-top: 20px; }
+        .res-card { padding: 15px; border-radius: 10px; margin-bottom: 10px; text-align: center; color: white; }
+        .total-exp { background: #e74c3c; }
+        .total-save { background: #27ae60; }
+        
+        .btn-whatsapp { background: #25D366; color: white; text-decoration: none; display: flex; align-items: center; justify-content: center; padding: 14px; border-radius: 10px; font-weight: bold; margin-top: 15px; }
+        
+        .footer { text-align: center; margin-top: 30px; padding-top: 15px; border-top: 1px solid #eee; color: #95a5a6; font-size: 14px; }
+        .heart { color: #e74c3c; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Gujju ફેમિલી બજેટ કેલ્ક્યુલેટર</h2>
+    <p class="subtitle">તમારા ઘરના ખર્ચ અને બચતનો સચોટ હિસાબ</p>
+    
+    <div class="income-section">
+        <div class="input-row" style="border:none; padding:0;">
+            <label style="color:#0d47a1; font-weight:bold;">💰 તમારી કુલ માસિક આવક:</label>
+            <input type="number" id="total_income" placeholder="0" style="border-color:#90caf9;">
+        </div>
+    </div>
+
+    <div class="section-title">🏠 રસોડું અને ઘર વપરાશ</div>
+    <div class="input-row"><label>કરિયાણું (Grocery):</label><input type="number" class="expense" data-name="કરિયાણું" value="0"></div>
+    <div class="input-row"><label>દૂધ, દહીં અને શાકભાજી:</label><input type="number" class="expense" data-name="દૂધ-શાકભાજી" value="0"></div>
+    <div class="input-row"><label>ગેસ અને પાણીનું બિલ:</label><input type="number" class="expense" data-name="ગેસ/પાણી" value="0"></div>
+
+    <div class="section-title">💳 બિલ, EMI અને શિક્ષણ</div>
+    <div class="input-row"><label>લાઈટ બિલ અને ઇન્ટરનેટ:</label><input type="number" class="expense" data-name="લાઇટ/નેટ" value="0"></div>
+    <div class="input-row"><label>ઘરનું ભાડું અથવા EMI:</label><input type="number" class="expense" data-name="ભાડું/EMI" value="0"></div>
+    <div class="input-row"><label>બાળકોની ફી અને ટ્યુશન:</label><input type="number" class="expense" data-name="શિક્ષણ" value="0"></div>
+
+    <div class="section-title">🚗 અન્ય ખર્ચ</div>
+    <div class="input-row"><label>પેટ્રોલ અને ગાડી સર્વિસ:</label><input type="number" class="expense" data-name="પેટ્રોલ" value="0"></div>
+    <div class="input-row"><label>દવાઓ અને મેડિકલ:</label><input type="number" class="expense" data-name="દવાઓ" value="0"></div>
+
+    <button class="btn-calc" onclick="processBudget()">હિસાબ ફાઈનલ કરો</button>
+
+    <div id="resultsArea" class="results">
+        <div class="res-card total-exp">
+            <small>કુલ ખર્ચ</small>
+            <div style="font-size: 24px; font-weight: bold;">₹<span id="expVal">0</span></div>
+        </div>
+        <div class="res-card total-save">
+            <small>ચોખ્ખી બચત</small>
+            <div style="font-size: 24px; font-weight: bold;">₹<span id="saveVal">0</span></div>
+        </div>
+
+        <a href="#" id="waBtn" class="btn-whatsapp" target="_blank">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" width="22" style="margin-right: 10px;"> રિપોર્ટ WhatsApp પર મોકલો
+        </a>
+    </div>
+
+    <div class="footer">
+        Created with <span class="heart">❤️</span> by <b>Gajendrasinh Ataliya</b>
+    </div>
+</div>
+
+<script>
+    function processBudget() {
+        const income = parseFloat(document.getElementById('total_income').value) || 0;
+        let totalExp = 0;
+        let msg = "*માસિક બજેટ રિપોર્ટ*%0A--------------------------%0A";
+        
+        const inputs = document.querySelectorAll('.expense');
+        inputs.forEach(input => {
+            let val = parseFloat(input.value) || 0;
+            let name = input.getAttribute('data-name');
+            if (val > 0) {
+                totalExp += val;
+                msg += `${name}: ₹${val}%0A`;
+            }
+        });
+
+        const savings = income - totalExp;
+
+        document.getElementById('expVal').innerText = totalExp.toLocaleString('hi-IN');
+        document.getElementById('saveVal').innerText = savings.toLocaleString('hi-IN');
+        document.getElementById('resultsArea').style.display = 'block';
+
+        msg += `--------------------------%0A*કુલ આવક:* ₹${income}%0A*કુલ ખર્ચ:* ₹${totalExp}%0A*કુલ બચત:* ₹${savings}%0A%0A_હિસાબ રાખવો એ જ સાચી કમાણી છે._`;
+
+        const waLink = `https://api.whatsapp.com/send?text=${msg}`;
+        document.getElementById('waBtn').href = waLink;
+    }
+</script>
+
+</body>
+</html>
